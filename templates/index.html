@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ChiliCare — Expert Diagnosis System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div id="layout">
+
+  <!-- ════════════ SIDEBAR ════════════ -->
+  <aside id="sidebar">
+    <div class="sb-brand">
+      <span class="sb-brand-icon">🌶</span>
+      <span class="sb-brand-name">ChiliCare</span>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-item active" data-view="home"><i class="fas fa-house"></i><span>Dashboard</span></button>
+      <button class="sb-item" data-view="diagnose"><i class="fas fa-stethoscope"></i><span>Diagnose</span></button>
+      <button class="sb-item" data-view="prevention"><i class="fas fa-shield-halved"></i><span>Prevention</span></button>
+      <button class="sb-item" data-view="history"><i class="fas fa-clock-rotate-left"></i><span>History</span></button>
+      <button class="sb-item" data-view="library"><i class="fas fa-book-medical"></i><span>Disease Library</span></button>
+      <button class="sb-item" data-view="admin"><i class="fas fa-sliders"></i><span>Admin</span></button>
+      <button class="sb-item" data-view="profile"><i class="fas fa-user-circle"></i><span>Profile</span></button>
+    </nav>
+    <div class="sb-footer"><span>ISP543 · Expert System v3.0 · MySQL</span></div>
+  </aside>
+
+  <!-- ════════════ MAIN ════════════ -->
+  <main id="main">
+    <div id="mobileBar">
+      <button id="menuBtn" onclick="App.toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <span class="mob-brand">🌶 ChiliCare</span>
+      <div style="width:36px"></div>
+    </div>
+    <div id="sideOverlay" onclick="App.closeSidebar()"></div>
+
+    <!-- ════════ HOME ════════ -->
+    <section class="view active" id="view-home">
+      <div class="home-grid">
+        <div class="home-left">
+          <div class="home-banner">
+            <div class="home-banner-top">
+              <div>
+                <div class="home-greeting" id="greeting">Good morning,</div>
+                <div class="home-username"><span id="userName">Adam Ibrahim</span> 👋</div>
+              </div>
+              <div class="home-avatar">🌶</div>
+            </div>
+            <div class="home-stats">
+              <div class="home-stat"><span class="hs-val" id="statTotal">0</span><span class="hs-lbl">Total</span></div>
+              <div class="home-stat"><span class="hs-val" id="statMonth">0</span><span class="hs-lbl">This Month</span></div>
+              <div class="home-stat"><span class="hs-val accent" id="statHighRisk">0</span><span class="hs-lbl">High Risk</span></div>
+            </div>
+          </div>
+          <div class="mode-select-title">Choose what you need</div>
+          <div class="mode-cards">
+            <button class="mode-card mode-diagnose" onclick="App.navigate('diagnose')">
+              <div class="mode-card-icon"><i class="fas fa-stethoscope"></i></div>
+              <div class="mode-card-name">Diagnose</div>
+              <div class="mode-card-tag">Mode B</div>
+              <div class="mode-card-desc">My plant is already sick — identify the disease and get treatment.</div>
+            </button>
+            <button class="mode-card mode-prevent" onclick="App.navigate('prevention')">
+              <div class="mode-card-icon"><i class="fas fa-shield-halved"></i></div>
+              <div class="mode-card-name">Prevention</div>
+              <div class="mode-card-tag">Mode A</div>
+              <div class="mode-card-desc">Plan ahead — assess my risk from soil, season &amp; practices before planting.</div>
+            </button>
+            <button class="mode-card mode-full" onclick="App.startFull()">
+              <div class="mode-card-icon"><i class="fas fa-clipboard-check"></i></div>
+              <div class="mode-card-name">Full Assessment</div>
+              <div class="mode-card-tag">Mode C</div>
+              <div class="mode-card-desc">Do both — diagnose current symptoms <em>and</em> assess prevention risk in one combined report.</div>
+            </button>
+          </div>
+          <div class="how-card">
+            <div class="how-icon"><i class="fas fa-flask-vial"></i></div>
+            <div>
+              <div class="how-title">How it works</div>
+              <div class="how-text">The system asks about your chili plant — fruits, leaves, stem, and environment — grouped by section, then a Python rule engine on the server diagnoses the disease. You can run a demo and ask the AI assistant for advice.</div>
+              <a class="how-link" href="/static/semantic-network.html" target="_blank" rel="noopener"><i class="fas fa-diagram-project"></i> View knowledge-base semantic network</a>
+            </div>
+          </div>
+          <div class="home-section-title">Disease Overview</div>
+          <div class="disease-chips" id="diseaseChips"></div>
+        </div>
+        <div class="home-right">
+          <div class="home-section-header">
+            <span class="home-section-title">Recent Diagnoses</span>
+            <span class="view-all" onclick="App.navigate('history')">View All →</span>
+          </div>
+          <div id="recentList">
+            <div class="empty-state"><i class="fas fa-seedling"></i><p>No diagnoses yet.<br>Start your first diagnosis!</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ DIAGNOSE ════════ -->
+    <section class="view" id="view-diagnose">
+      <!-- start -->
+      <div id="qa-start" class="qa-start">
+        <div class="qa-start-inner">
+          <div class="qa-start-icon">🌶</div>
+          <h2>Chili Diagnosis Interview</h2>
+          <p>Answer targeted questions about your plant's symptoms. The server runs an expert rule engine to identify the disease and suggest treatment — about 3–5 minutes.</p>
+          <div class="qa-cat-preview" id="qaCatPreview"></div>
+          <div class="qa-plant-age">
+            <span class="qa-pa-title">Plant age <span class="iv-pa-opt">(optional)</span></span>
+            <div class="iv-pa-options">
+              <button class="iv-pa-btn" data-age="1-4" onclick="App.setPlantAge('1-4')">1–4 weeks</button>
+              <button class="iv-pa-btn" data-age="5-8" onclick="App.setPlantAge('5-8')">5–8 weeks</button>
+              <button class="iv-pa-btn" data-age="9+" onclick="App.setPlantAge('9+')">9+ weeks</button>
+            </div>
+          </div>
+          <div class="start-actions">
+            <button class="btn-cta" onclick="App.beginQA()"><i class="fas fa-play"></i> Begin Diagnosis</button>
+            <button class="btn-demo" onclick="App.runDiagnoseDemo()"><i class="fas fa-wand-magic-sparkles"></i> Demo</button>
+          </div>
+        </div>
+      </div>
+      <!-- interview -->
+      <div id="qa-interview" class="qa-interview" style="display:none">
+       <div class="iv-layout">
+        <div class="iv-main">
+        <div class="iv-topbar">
+          <button class="iv-back" onclick="App.qaBack()"><i class="fas fa-chevron-left"></i></button>
+          <div class="iv-title-block">
+            <span class="iv-title">Chili Diagnosis Interview</span>
+            <div class="iv-progress-row">
+              <div class="iv-prog-bar"><div class="iv-prog-fill" id="ivProgFill"></div></div>
+              <span class="iv-counter" id="ivCounter">0/40</span>
+            </div>
+          </div>
+          <button class="iv-engine-btn" onclick="App.toggleEngine()"><i class="fas fa-brain"></i> Facts &amp; Rules</button>
+        </div>
+        <div class="iv-tabs-wrap">
+          <div class="iv-tabs" id="ivTabs"></div>
+          <div class="iv-cat-strip"><div class="iv-cat-fill" id="ivCatFill"></div></div>
+        </div>
+        <div class="iv-body">
+          <div class="iv-content">
+            <div class="iv-section-head">
+              <div class="iv-section-label">
+                <span class="iv-section-icon" id="ivSectionIcon">🍃</span>
+                <span class="iv-section-name" id="ivSectionName">Leaves</span>
+              </div>
+              <button class="dx-demo-btn" onclick="App.demoSection()"><i class="fas fa-wand-magic-sparkles"></i> Demo this section</button>
+            </div>
+            <div class="iv-section-hint" id="ivSectionHint"></div>
+            <div class="dx-groups" id="dxGroups"></div>
+            <div class="iv-nav">
+              <button class="iv-skip-section" onclick="App.skipSection()"><i class="fas fa-forward-step"></i> <span id="ivSkipLabel">Skip section</span></button>
+              <button class="btn-cta" id="ivNextBtn" style="max-width:240px" onclick="App.nextSection()">Next section <i class="fas fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+        </div><!-- /iv-main -->
+        <aside class="engine-panel" id="diagEnginePanel"></aside>
+       </div><!-- /iv-layout -->
+      </div>
+      <!-- loading -->
+      <div id="qa-loading" class="qa-loading" style="display:none">
+        <div class="qa-spinner"></div>
+        <div class="qa-load-title">Analyzing your plant…</div>
+        <div class="qa-load-sub">Running forward-chaining inference on the server</div>
+      </div>
+    </section>
+
+    <!-- ════════ RESULTS ════════ -->
+    <section class="view" id="view-results">
+      <div class="results-topbar">
+        <button class="results-back" onclick="App.navigate('home')"><i class="fas fa-arrow-left"></i></button>
+        <div>
+          <div class="results-title">Diagnosis Results</div>
+          <div class="results-sub" id="resultsDate"></div>
+        </div>
+        <button class="btn-pdf" onclick="App.exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+      </div>
+      <div class="results-body" id="resultsBody">
+        <div class="results-grid">
+          <div class="results-left">
+            <div id="severityBar" class="sev-bar"></div>
+            <div id="diseasesList"></div>
+          </div>
+          <div class="results-right">
+            <div id="risksList"></div>
+            <div id="symptomsUsed"></div>
+            <div id="rulesFired"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ PREVENTION (Mode A) ════════ -->
+    <section class="view" id="view-prevention">
+      <!-- start -->
+      <div id="pv-start" class="qa-start">
+        <div class="qa-start-inner">
+          <div class="qa-start-icon">🛡️</div>
+          <h2>Prevention Risk Assessment</h2>
+          <p>Answer questions about your site, soil, crop practices and field history. The server's rule engine works out your <strong>disease risk</strong> and the <strong>preventive actions</strong> to take — before problems start.</p>
+          <div class="start-actions">
+            <button class="btn-cta" onclick="Prevention.begin()"><i class="fas fa-play"></i> Begin Assessment</button>
+            <button class="btn-demo" onclick="Prevention.runDemo()"><i class="fas fa-wand-magic-sparkles"></i> Demo</button>
+          </div>
+        </div>
+      </div>
+      <!-- wizard -->
+      <div id="pv-wizard" class="qa-interview" style="display:none">
+       <div class="iv-layout">
+        <div class="iv-main">
+          <div class="iv-topbar">
+            <button class="iv-back" onclick="Prevention.back()"><i class="fas fa-chevron-left"></i></button>
+            <div class="iv-title-block">
+              <span class="iv-title">Prevention Assessment</span>
+              <div class="iv-progress-row">
+                <div class="iv-prog-bar"><div class="iv-prog-fill" id="pvProgFill"></div></div>
+                <span class="iv-counter" id="pvCounter">Step 1</span>
+              </div>
+            </div>
+            <button class="iv-engine-btn" onclick="App.toggleEngine()"><i class="fas fa-brain"></i> Facts &amp; Rules</button>
+          </div>
+          <div class="iv-body">
+            <div class="iv-content">
+              <div class="iv-section-head">
+                <div class="pv-page-title" id="pvPageTitle" style="margin-bottom:0"></div>
+                <button class="dx-demo-btn" onclick="Prevention.demoStep()"><i class="fas fa-wand-magic-sparkles"></i> Demo this step</button>
+              </div>
+              <div id="pvQuestions"></div>
+              <div class="pv-nav">
+                <button class="iv-skip-section" onclick="Prevention.prevPage()"><i class="fas fa-chevron-left"></i> Back</button>
+                <button class="btn-cta" id="pvNextBtn" style="max-width:220px" onclick="Prevention.nextPage()">Next <i class="fas fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="engine-panel" id="pvEnginePanel"></aside>
+       </div>
+      </div>
+      <!-- loading -->
+      <div id="pv-loading" class="qa-loading" style="display:none">
+        <div class="qa-spinner"></div>
+        <div class="qa-load-title">Assessing prevention risk…</div>
+        <div class="qa-load-sub">Forward-chaining the prevention rules on the server</div>
+      </div>
+      <!-- results -->
+      <div id="pv-results" style="display:none">
+        <div class="results-topbar">
+          <button class="results-back" onclick="App.navigate('home')"><i class="fas fa-arrow-left"></i></button>
+          <div><div class="results-title">Prevention Plan</div><div class="results-sub" id="pvResultsDate"></div></div>
+          <button class="btn-pdf" onclick="Prevention.exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+        </div>
+        <div class="results-body" id="pvResultsBody">
+          <div class="results-grid">
+            <div class="results-left">
+              <div id="pvSeverityBar" class="sev-bar"></div>
+              <div id="pvRecommendations"></div>
+            </div>
+            <div class="results-right">
+              <div id="pvRisksList"></div>
+              <div id="pvRulesFired"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ FULL ASSESSMENT (Mode C — combined) ════════ -->
+    <section class="view" id="view-full">
+      <div class="results-topbar">
+        <button class="results-back" onclick="App.navigate('home')"><i class="fas fa-arrow-left"></i></button>
+        <div>
+          <div class="results-title">Complete Analysis</div>
+          <div class="results-sub" id="fullResultsDate"></div>
+        </div>
+        <button class="btn-pdf" onclick="App.exportFullPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+      </div>
+      <div class="results-body" id="fullResultsBody">
+        <!-- Diagnosis block -->
+        <div class="full-block-title"><span class="fbt-num">B</span> Diagnosis — current condition</div>
+        <div class="results-grid">
+          <div class="results-left">
+            <div id="fullSeverityBar" class="sev-bar"></div>
+            <div id="fullDiseasesList"></div>
+          </div>
+          <div class="results-right">
+            <div id="fullRisksList"></div>
+            <div id="fullSymptomsUsed"></div>
+            <div id="fullRulesFired"></div>
+          </div>
+        </div>
+        <div class="full-divider"></div>
+        <!-- Prevention block -->
+        <div class="full-block-title"><span class="fbt-num">A</span> Prevention — disease risk &amp; actions</div>
+        <div class="results-grid">
+          <div class="results-left">
+            <div id="fullRiskBar" class="sev-bar"></div>
+            <div id="fullRecommendations"></div>
+          </div>
+          <div class="results-right">
+            <div id="fullPrevRisks"></div>
+            <div id="fullPrevRules"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ HISTORY ════════ -->
+    <section class="view" id="view-history">
+      <div class="page-topbar">
+        <div class="page-topbar-title">Diagnosis History</div>
+        <button class="btn-clear" onclick="App.clearHistory()"><i class="fas fa-trash"></i> Clear All</button>
+      </div>
+      <div class="page-body" id="historyListEl"></div>
+    </section>
+
+    <!-- ════════ LIBRARY ════════ -->
+    <section class="view" id="view-library">
+      <div class="page-topbar">
+        <div class="page-topbar-title">Disease Library</div>
+        <div class="lib-search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="libSearch" placeholder="Search diseases…" oninput="App.filterLibrary(this.value)">
+        </div>
+      </div>
+      <div class="page-body"><div class="lib-grid" id="libGrid"></div></div>
+    </section>
+
+    <!-- ════════ ADMIN ════════ -->
+    <section class="view" id="view-admin">
+      <div class="page-topbar">
+        <div class="page-topbar-title">Admin · Knowledge Base</div>
+        <div id="adminTopActions" style="display:none;gap:8px">
+          <button class="btn-clear" onclick="Admin.reset()"><i class="fas fa-rotate-left"></i> Reset</button>
+          <button class="btn-clear" onclick="Admin.logout()"><i class="fas fa-right-from-bracket"></i> Log out</button>
+        </div>
+      </div>
+      <div class="page-body" id="adminBody"></div>
+    </section>
+
+    <!-- ════════ PROFILE ════════ -->
+    <section class="view" id="view-profile">
+      <div class="page-topbar"><div class="page-topbar-title">Profile & Settings</div></div>
+      <div class="page-body">
+        <div class="profile-grid">
+          <div>
+            <div class="profile-card">
+              <div class="profile-avatar">🌶</div>
+              <div class="profile-name" id="profileName">Adam Ibrahim</div>
+              <div class="profile-role">Chili Plant Grower</div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title"><i class="fas fa-user"></i> Display Name</div>
+              <div class="settings-row">
+                <input type="text" class="field-input" id="nameInput" placeholder="Your name">
+                <button class="btn-save" onclick="App.saveName()">Save</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="settings-card">
+              <div class="settings-card-title"><i class="fas fa-robot"></i> AI Assistant</div>
+              <p class="settings-desc">The ChiliCare Assistant (powered by Claude) is configured on the server. Set <code>ANTHROPIC_API_KEY</code> in the backend <code>.env</code> file to enable it, then use the chat bubble in the bottom-right corner.</p>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title"><i class="fas fa-circle-info"></i> About</div>
+              <p class="settings-desc">ChiliCare Expert System — ISP543<br>Forward-chaining rule-based inference engine covering 8 chili plant diseases.</p>
+              <div class="tech-tags">
+                <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
+                <span>Python</span><span>Flask</span><span>MySQL</span>
+                <span>Claude API</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom nav (mobile) -->
+    <nav id="bottomNav">
+      <button class="bnav-item active" data-view="home"><i class="fas fa-house"></i><span>Home</span></button>
+      <button class="bnav-item" data-view="diagnose"><i class="fas fa-stethoscope"></i><span>Diagnose</span></button>
+      <button class="bnav-item" data-view="history"><i class="fas fa-clock-rotate-left"></i><span>History</span></button>
+      <button class="bnav-item" data-view="admin"><i class="fas fa-sliders"></i><span>Admin</span></button>
+    </nav>
+  </main>
+</div>
+
+<!-- Disease modal -->
+<div id="modalOverlay" class="modal-overlay" onclick="App.closeModal()">
+  <div id="modal" class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="App.closeModal()"><i class="fas fa-times"></i></button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Admin edit modal -->
+<div id="adminModalOverlay" class="modal-overlay" onclick="Admin.closeForm()">
+  <div class="modal admin-modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="Admin.closeForm()"><i class="fas fa-times"></i></button>
+    <h2 class="admin-modal-title" id="adminModalTitle">Edit</h2>
+    <div class="admin-form" id="adminForm"></div>
+    <div class="admin-form-actions">
+      <button class="btn-clear" onclick="Admin.closeForm()">Cancel</button>
+      <button class="btn-save" onclick="Admin.save()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI chat widget -->
+<button class="chat-fab" id="chatFab" onclick="Chat.toggle()"><i class="fas fa-comment-dots" id="chatFabIcon"></i></button>
+<div class="chat-panel" id="chatPanel" style="display:none">
+  <div class="chat-header">
+    <span class="chat-avatar">🌶</span>
+    <div><div class="chat-title">ChiliCare Assistant</div><div class="chat-sub">Powered by Claude</div></div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-row">
+    <textarea id="chatInput" rows="1" placeholder="Ask about chili care…"></textarea>
+    <button id="chatSend" onclick="Chat.send()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- Mobile close button for the Facts & Rules drawer -->
+<button id="engineClose" class="engine-close" onclick="App.toggleEngine()" title="Close Facts & Rules"><i class="fas fa-xmark"></i></button>
+
+<!-- Toast -->
+<div id="toastContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/engine.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/prevention.js"></script>
+<script src="/static/js/admin.js"></script>
+<script src="/static/js/chat.js"></script>
+</body>
+</html>

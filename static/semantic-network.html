@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChiliCare — Knowledge Representation (Semantic Network)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.6/standalone/umd/vis-network.min.js"></script>
+  <style>
+    :root { --primary:#2C5F3F; --primary-lt:#4CAF50; --bg:#F5F1E8; --card:#fff; --text:#23311f; --border:#E0DAC9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary); color: #fff; padding: 18px 26px;
+    }
+    header h1 { font-size: 20px; }
+    header p { font-size: 13px; opacity: .9; margin-top: 4px; }
+    .figcap { text-align: center; font-size: 13px; color: #555; font-style: italic; padding: 12px; }
+    #net { width: 100%; height: 74vh; background:
+        radial-gradient(circle at 50% 40%, #ffffff 0%, #F5F1E8 90%);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+      padding: 14px; font-size: 12.5px;
+    }
+    .lg { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+    .note { max-width: 900px; margin: 6px auto 26px; padding: 0 22px; font-size: 13.5px; color: #444; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌶 ChiliCare — Knowledge Representation</h1>
+    <p>Semantic network of the ChiliCare expert-system knowledge base (ISP543)</p>
+  </header>
+  <div class="figcap">Figure 2.2.1 — ChiliCare Overall Knowledge Representation Semantic Network</div>
+  <div id="net"></div>
+  <div class="legend">
+    <span class="lg"><span class="dot" style="background:#1B5E20"></span> Knowledge base / hub</span>
+    <span class="lg"><span class="dot" style="background:#2E7D32"></span> Symptom category</span>
+    <span class="lg"><span class="dot" style="background:#B71C1C"></span> Critical disease</span>
+    <span class="lg"><span class="dot" style="background:#E53935"></span> High-severity disease</span>
+    <span class="lg"><span class="dot" style="background:#E65100"></span> Medium-severity disease</span>
+    <span class="lg"><span class="dot" style="background:#1565C0"></span> Prevention factor / action</span>
+  </div>
+  <p class="note">
+    The network shows how ChiliCare's knowledge is organised. The central <b>Knowledge Base</b> links the four
+    <b>symptom categories</b> (Fruit, Leaf, Stem &amp; Root, and Environment/Soil). Symptoms in each category
+    <i>indicate</i> one or more of the 12 <b>diseases</b>, and each disease is <i>treated by</i> a set of
+    treatment and cultural-control actions. On the prevention side, the grower's <b>planting season, soil type &amp; pH,
+    drainage</b> and <b>field history</b> <i>raise</i> a
+    <b>disease-risk</b> assessment, which in turn <i>predicts</i> the soil-borne diseases and is <i>reduced by</i>
+    preventive recommendations. Drag the nodes to explore.
+  </p>
+
+  <script>
+    const SEV = { Critical: "#B71C1C", High: "#E53935", Medium: "#E65100" };
+    const diseases = [
+      ["D1", "Anthracnose", "Medium-High", "fruit", "High"],
+      ["D2", "Sunscald", "", "fruit", "Medium"],
+      ["D3", "Cercospora Leaf Spot", "", "leaf", "Medium"],
+      ["D4", "Powdery Mildew", "", "leaf", "Medium"],
+      ["D5", "Chili Leaf Curl", "", "leaf", "High"],
+      ["D6", "Mosaic Virus", "", "leaf", "High"],
+      ["D11", "Bacterial Spot", "", "leaf", "Medium"],
+      ["D7", "Bacterial Wilt", "", "stem", "Critical"],
+      ["D8", "Damping Off", "", "stem", "High"],
+      ["D9", "Phytophthora Blight", "", "stem", "Critical"],
+      ["D10", "Fusarium Wilt", "", "stem", "High"],
+      ["D12", "Root Rot", "", "stem", "High"],
+    ];
+
+    const nodes = [
+      { id: "KB", label: "ChiliCare\nKnowledge Base", shape: "box", color: "#1B5E20", font: { color: "#fff", size: 20, bold: true }, margin: 14 },
+      // symptom categories
+      { id: "C_FRUIT", label: "Fruit\nSymptoms", color: "#2E7D32", font: { color: "#fff" } },
+      { id: "C_LEAF", label: "Leaf\nSymptoms", color: "#2E7D32", font: { color: "#fff" } },
+      { id: "C_STEM", label: "Stem & Root\nSymptoms", color: "#2E7D32", font: { color: "#fff" } },
+      { id: "C_ENV", label: "Environment,\nSoil & Weather", color: "#2E7D32", font: { color: "#fff" } },
+      // treatments hub
+      { id: "TREAT", label: "Treatments &\nCultural Controls", shape: "box", color: "#00695C", font: { color: "#fff", bold: true } },
+      // prevention chain
+      { id: "P_SEASON", label: "Planting\nSeason", color: "#1565C0", font: { color: "#fff" } },
+      { id: "P_SOIL", label: "Soil Type\n& pH", color: "#1565C0", font: { color: "#fff" } },
+      { id: "P_DRAIN", label: "Drainage &\nIrrigation", color: "#1565C0", font: { color: "#fff" } },
+      { id: "P_HIST", label: "Field History\n& Sanitation", color: "#1565C0", font: { color: "#fff" } },
+      { id: "RISK", label: "Disease Risk\nAssessment", shape: "box", color: "#283593", font: { color: "#fff", bold: true } },
+      { id: "RECS", label: "Preventive\nRecommendations", shape: "box", color: "#6A1B9A", font: { color: "#fff", bold: true } },
+    ];
+
+    const edges = [
+      { from: "KB", to: "C_FRUIT", label: "has" },
+      { from: "KB", to: "C_LEAF", label: "has" },
+      { from: "KB", to: "C_STEM", label: "has" },
+      { from: "KB", to: "C_ENV", label: "has" },
+      { from: "KB", to: "RISK", label: "assesses", dashes: true },
+      // prevention inputs
+      { from: "P_SEASON", to: "RISK", label: "raises" },
+      { from: "P_SOIL", to: "RISK", label: "raises" },
+      { from: "P_DRAIN", to: "RISK", label: "raises" },
+      { from: "P_HIST", to: "RISK", label: "raises" },
+      { from: "C_ENV", to: "RISK", label: "influences" },
+      { from: "RISK", to: "RECS", label: "reduced by" },
+    ];
+
+    const catOf = { fruit: "C_FRUIT", leaf: "C_LEAF", stem: "C_STEM" };
+    diseases.forEach(([id, name, , cat, sev]) => {
+      nodes.push({ id, label: name, color: SEV[sev] || "#777", font: { color: "#fff" }, shape: "box", margin: 8 });
+      edges.push({ from: catOf[cat], to: id, label: "indicates" });
+      edges.push({ from: id, to: "TREAT", label: "treated by", color: { color: "#9E9E9E" }, font: { color: "#777", size: 10 } });
+    });
+    // Risk predicts the soil-borne diseases
+    ["D7", "D9", "D10", "D12"].forEach((d) =>
+      edges.push({ from: "RISK", to: d, label: "predicts", dashes: true, color: { color: "#283593" } }));
+
+    const container = document.getElementById("net");
+    const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+    const options = {
+      nodes: { shape: "ellipse", borderWidth: 0, shadow: true, font: { size: 13, face: "Segoe UI" } },
+      edges: {
+        arrows: { to: { enabled: true, scaleFactor: 0.6 } }, color: { color: "#B5AE9C" },
+        font: { size: 11, color: "#6b6453", strokeWidth: 4, strokeColor: "#F5F1E8" },
+        smooth: { type: "dynamic" },
+      },
+      physics: { barnesHut: { gravitationalConstant: -9000, springLength: 150, springConstant: 0.03 }, stabilization: { iterations: 250 } },
+      interaction: { hover: true, tooltipDelay: 120 },
+    };
+    new vis.Network(container, data, options);
+  </script>
+</body>
+</html>

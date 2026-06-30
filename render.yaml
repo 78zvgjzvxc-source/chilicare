@@ -1,0 +1,28 @@
+# Render Blueprint for ChiliCare (render.com)
+# In Render: New → Blueprint → connect this repo. Render reads this file and
+# creates the web service. You'll be prompted to fill the env vars marked
+# `sync: false` (the MySQL connection details from your database host, e.g. Railway).
+services:
+  - type: web
+    name: chilicare
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DB
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true   # Render generates a strong random value
